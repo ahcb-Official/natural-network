@@ -1,29 +1,26 @@
 import Transformer_Block as TB
 import torch
 from Token_Embedding import token_embedding
-def check_input(user_input, vocab,W_P):
-    if all(k in vocab for k in user_input.split()) and user_input.split() != [] and len(user_input.split()) <= W_P.shape[0]:
-        return True
-    else:
-        return False
+from BPE import build_vocab,encode_text,decode_text
 top_k = 3
 loaded_params = torch.load("model_Parameter.pth")
-vocab = loaded_params["vocab"]
+merges = loaded_params["merges"]
 W_E = loaded_params["W_E"]
 W_P = loaded_params["W_P"]
 W_vocab = loaded_params["W_vocab"]
 blocks = loaded_params["block_params"]
-while True:
-    user_input = input("请输入要生成的词：")
+vocab = build_vocab(merges)
 
-    if check_input(user_input, vocab,W_P):
+user_input = input("请输入要生成的词：")
+while True:
+    
+    token_ids =encode_text(user_input,merges)
+    if len(token_ids) > 0 and len(token_ids) < W_P.shape[0]:
         break
     else:
-        print("输入的词不在词表中，或输入的词数超过最大序列长度，请重新输入")
+        user_input = input("重新输入:")
 
 
-token_ids = [vocab[k] for k in user_input.split()]
-print(token_ids)
 
 while True:
     max_new_tokens = int(input("请输入要生成的词数："))
@@ -54,8 +51,6 @@ with torch.no_grad():
 
         token_ids.append(next_token_id)
 
-for i in range(len(token_ids)):
-    for k,v in vocab.items():
-        if v == token_ids[i]:
-            print(k, end=" ")
+
+print(decode_text(token_ids,vocab))
             

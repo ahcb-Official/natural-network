@@ -1,15 +1,16 @@
 import Transformer_Block as TB
 import torch
 from Token_Embedding import token_embedding
-
-# 假设已经创建了词表和嵌入矩阵
-vocab = {
-    "我": 0,
-    "喜欢": 1,
-    "GPT": 2
-}
+from BPE import train_bpe,pretokenize,build_word_freqs,build_vocab,encode_text
+num_merges = 10
+text = "a b c\na b d\na b c"
+pretokenize_text = pretokenize(text)
+word_freqs = build_word_freqs(pretokenize_text)
+merges = train_bpe(word_freqs,num_merges)
+vocab = build_vocab(merges)
+token_ids = torch.tensor(encode_text(text,merges))
 lr = 0.001
-max_seq_len = 256
+max_seq_len = 100
 C = 128
 H = 4
 num_layers = 4
@@ -17,10 +18,8 @@ W_E = torch.randn(len(vocab), C) * 0.1
 W_P = torch.randn(max_seq_len, C) *0.1
 W_P.requires_grad = True
 W_E.requires_grad = True
-token_ids = torch.tensor([vocab["我"], vocab["喜欢"], vocab["GPT"]] * 7)
 X= token_ids[:-1]
 Target = token_ids[1:]
-tokens = ["我", "喜欢", "GPT"]
 W_vocab = torch.randn(C, len(vocab))
 W_vocab.requires_grad = True
 blocks = []
@@ -32,7 +31,7 @@ for i in blocks:
     block_params.extend ([value for key, value in i.items()
                  if key not in ["H", "C", "d_hidden"]])
 
-for i in range(10):
+for i in range(600):
     model_input = token_embedding(X,W_E,W_P)
     for i in blocks:
         model_input = TB.Transformer_Block(model_input, i)
@@ -58,12 +57,14 @@ for i in range(10):
         W_E.sub_(lr * W_E.grad)
         W_P.sub_(lr * W_P.grad)
 
+
+
 model_Parameter = {
     "W_E": W_E,
     "W_P": W_P,
     "W_vocab": W_vocab,
     "block_params":blocks,
-    "vocab": vocab
+    "merges":merges
 
 }
 torch.save(model_Parameter, "model_Parameter.pth")

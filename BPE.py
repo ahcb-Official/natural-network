@@ -80,23 +80,10 @@ def encode_text(new_text,merges):
 
 def decode_text(token_ids,vocab):
     byte = []
-    for id in token_ids:
-        for k,v in vocab.items():
-            if id == k:
-                byte.append(v)
+    for token_id in token_ids:
+
+        byte.append(vocab[token_id])
     byte = b"".join(byte)
     text=byte.decode("utf-8", errors="replace")
     return text
 
-num_merges = 10
-text = "a b c\na b d\na b c"
-pretokenize_text = pretokenize(text)
-print(pretokenize_text)
-word_freqs = build_word_freqs(pretokenize_text)
-merges = train_bpe(word_freqs,num_merges)
-vocab = build_vocab(merges)
-print(merges)
-print(vocab)
-
-print(encode_text("a b d",merges))
-print(decode_text(encode_text("a b d",merges),vocab))
