@@ -275,7 +275,4 @@ output = gamma × (x - mean) / sqrt(variance + eps) + beta
 10. `train.py`
 11. `run.py`
 
-## 许可证
-
-仓库当前未包含明确的开源许可证文件。
-```
+##你可能看到我的代码很屎山，但readme.md很好看，因为我的代码是自己写的，readme是AI写的，谢谢！😭😭
