@@ -2,8 +2,9 @@ import Transformer_Block as TB
 import torch
 from Token_Embedding import token_embedding
 from BPE import train_bpe,pretokenize,build_word_freqs,build_vocab,encode_text
-num_merges = 10
-text = "a b c\na b d\na b c"
+num_merges = 1792
+with open("corpus/呐喊_clean.txt", "r", encoding="utf-8") as f:
+    text = f.read()
 pretokenize_text = pretokenize(text)
 word_freqs = build_word_freqs(pretokenize_text)
 merges = train_bpe(word_freqs,num_merges)
