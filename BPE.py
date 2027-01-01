@@ -1,5 +1,9 @@
-import re
+import regex
 from collections import Counter
+PAT = regex.compile(
+    r"""'s|'t|'re|'ve|'m|'ll|'d| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+"""
+)
+
 def text_to_ids(text):
     token_ids = list(text.encode("utf-8"))
     return token_ids
@@ -9,8 +13,7 @@ def ids_to_text(token_ids):
     return text
 
 def pretokenize(text):
-    pretokenize_text = re.findall(r"\s*\S+|\s+",text)
-    return pretokenize_text
+    return PAT.findall(text)
 
 def build_word_freqs(pretokenize_text):
     word_freqs = Counter(pretokenize_text)
