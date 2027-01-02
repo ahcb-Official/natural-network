@@ -19,8 +19,12 @@ W_E = torch.randn(len(vocab), C) * 0.1
 W_P = torch.randn(max_seq_len, C) *0.1
 W_P.requires_grad = True
 W_E.requires_grad = True
-X= token_ids[:-1]
-Target = token_ids[1:]
+X_chunks = []
+Target_chunks = []
+for i in range(max_seq_len):
+    X_chunks.append(token_ids[i:i+max_seq_len])
+    Target_chunks.append(token_ids[i+1:i+1+max_seq_len])
+
 W_vocab = torch.randn(C, len(vocab))
 W_vocab.requires_grad = True
 blocks = []
@@ -32,14 +36,15 @@ for i in blocks:
     block_params.extend ([value for key, value in i.items()
                  if key not in ["H", "C", "d_hidden"]])
 
-for i in range(600):
-    model_input = token_embedding(X,W_E,W_P)
+for i in range(100):
+    index = i % len(X_chunks)
+    model_input = token_embedding(X_chunks[index],W_E,W_P)
     for i in blocks:
         model_input = TB.Transformer_Block(model_input, i)
 
 
     logits = model_input @ W_vocab
-    loss = torch.nn.functional.cross_entropy(logits, Target)
+    loss = torch.nn.functional.cross_entropy(logits, Target_chunks[index])
     for i in block_params:
         if i.grad is not None:
             i.grad.zero_()
