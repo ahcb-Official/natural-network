@@ -21,7 +21,7 @@ W_P.requires_grad = True
 W_E.requires_grad = True
 X_chunks = []
 Target_chunks = []
-for i in range(max_seq_len):
+for i in range(len(token_ids) - max_seq_len):
     X_chunks.append(token_ids[i:i+max_seq_len])
     Target_chunks.append(token_ids[i+1:i+1+max_seq_len])
 
@@ -37,7 +37,7 @@ for i in blocks:
                  if key not in ["H", "C", "d_hidden"]])
 
 for i in range(100):
-    index = i % len(X_chunks)
+    index =i % len(X_chunks)
     model_input = token_embedding(X_chunks[index],W_E,W_P)
     for i in blocks:
         model_input = TB.Transformer_Block(model_input, i)
